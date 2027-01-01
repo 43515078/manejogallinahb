@@ -1,6 +1,6 @@
 /* PWA: offline app shell. Records remain in the existing localStorage. */
 const CACHE_PREFIX = 'ponedoras-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v1';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 const SHELL = [
   '/',
   '/index.html',
@@ -10,7 +10,8 @@ const SHELL = [
   '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
   '/icons/favicon.png',
-  '/install.js'
+  '/install.js',
+  '/espacios.js'
 ];
 
 self.addEventListener('install', event => {

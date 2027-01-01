@@ -11,6 +11,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <script src="/install.js" defer></script>
+  <script src="/espacios.js" defer></script>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -335,6 +336,47 @@
       font-size: .95rem; line-height: 1.5; text-align: left;
     }
     @media (display-mode: standalone) { .install-panel { display: none !important; } }
+    /* Plan de espacio, diseñado para el ancho de un teléfono. */
+    #espacio [hidden], #esp-resumen[hidden] { display: none !important; }
+    .esp-hero { border-top: 4px solid #4361ee; }
+    .esp-lote {font-size:1.08rem;font-weight:800;margin:0;color:#273d91;overflow-wrap:anywhere}
+    .esp-hero .texto-ayuda {margin:4px 0 14px}
+    .esp-phase {font-weight:800;font-size:.95rem;padding:10px 12px;border-radius:10px;background:#eef2ff;color:#243a8b;margin:0 0 14px;}
+    .esp-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .esp-metric {background:#f1f5fb;border:1px solid #e0e6f0;border-radius:14px;padding:12px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:7px}
+    .esp-metric span {font-size:.83rem;line-height:1.3;font-weight:700;color:#46536e}
+    .esp-metric strong {font-size:clamp(1.1rem,5.2vw,1.55rem);color:#24334e;line-height:1.18;overflow-wrap:anywhere}
+    .esp-primary {background:#2847b5;border-color:#2847b5;}
+    .esp-primary span,.esp-primary strong {color:white}
+    .esp-wide {grid-column:1/-1;flex-direction:row;align-items:center}
+    .esp-wide strong {font-size:1.2rem}
+    .esp-status {font-size:.91rem;line-height:1.45;font-weight:700;border-radius:12px;padding:12px}
+    .esp-status.neutral {background:#f0f4ff;color:#354979}
+    .esp-status.good {background:#e4f6e9;color:#226138}
+    .esp-status.bad {background:#ffeded;color:#ad2828}
+    .esp-ref,.esp-source {font-size:.81rem;line-height:1.4;color:#536079}
+    .esp-source,.esp-tabla a {color:#2453b9;overflow-wrap:anywhere}
+    .esp-ref {margin:12px 0 3px}
+    .esp-next {border-left:4px solid #4c65db;}
+    .esp-next strong {color:#263b8f;font-size:1.23rem;line-height:1.3}
+    .esp-next .texto-ayuda {margin-bottom:0}
+    .esp-form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+    #esp-config label {font-size:.9rem;font-weight:700;display:block;line-height:1.3;color:#394563}
+    #esp-config input,#esp-config select {margin:6px 0 12px;padding:12px 9px;}
+    #esp-guardado:empty {display:none}
+    .esp-tabla {max-height:470px}
+    .esp-tabla table {min-width:810px}
+    .esp-tabla th {background:#eef2ff}
+    .esp-tabla td {vertical-align:top}
+    .esp-current td {background:#e5ecff;color:#243a8b;font-weight:700}
+    .esp-tabla a {display:inline-block;font-size:.8rem;line-height:1.4;margin-top:6px}
+    .esp-notas {margin-top:15px;color:#546079;font-size:.9rem;line-height:1.5}
+    .esp-notas summary {font-weight:700;color:#34436d;cursor:pointer}
+    .esp-summary {background:#edf2ff;border:1px solid #d8e2fc;border-radius:14px;padding:14px;margin-top:14px;}
+    .esp-summary.esp-risk {background:#fff0f0;border-color:#f8caca;}
+    .esp-summary p {font-weight:700;margin:0 0 7px;line-height:1.4}
+    .esp-summary button {margin:0;padding:10px}
+    @media(max-width:390px) {.esp-form-grid {grid-template-columns:1fr;gap:0}.esp-metric{padding:10px}.esp-metric strong{font-size:1.12rem}}
   </style>
 </head>
 
@@ -352,6 +394,7 @@
     <div class="tabs">
       <div class="tab active" onclick="mostrarTab('lote')">Lote</div>
       <div class="tab" onclick="mostrarTab('resumen')">Resumen</div>
+      <div class="tab" onclick="mostrarTab('espacio')">Espacio</div>
       <div class="tab" onclick="mostrarTab('produccion')">Producción Huevos</div>
       <div class="tab" onclick="mostrarTab('consumo')">Consumo Alimento</div>
       <div class="tab" onclick="mostrarTab('pesos')">Peso Corporal</div>
@@ -423,6 +466,11 @@
             <div class="metrica horas-luz"><h3>Horas Luz</h3><p id="prod-horas-luz">0 h</p></div>
             <div class="metrica consumo"><h3>Consumo hoy</h3><p id="prod-consumo">--</p></div>
           </div>
+        </div>
+
+        <div id="esp-resumen" class="esp-summary" hidden>
+          <p id="esp-resumen-txt"></p>
+          <button class="btn-secundario" type="button" onclick="mostrarTab('espacio')">Ver plan de espacio</button>
         </div>
 
         <button class="btn-eliminar" onclick="eliminarLote()">❌ Eliminar lote actual</button>
@@ -501,6 +549,94 @@
             </thead>
             <tbody></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="espacio" class="tab-content">
+      <div class="card" id="esp-sin-lote">
+        <h3>Espacio por fase</h3>
+        <p>Selecciona o crea un lote para calcular el área necesaria por edad y línea genética.</p>
+        <button class="btn-secundario" type="button" onclick="mostrarTab('lote')">Ir a Lote</button>
+      </div>
+      <div id="esp-con-lote" hidden>
+        <div class="card esp-hero">
+          <h3>Espacio por fase</h3>
+          <p class="esp-lote" id="esp-lote"></p>
+          <p class="texto-ayuda" id="esp-edad"></p>
+          <div class="esp-phase" id="esp-fase"></div>
+          <div class="esp-grid">
+            <div class="esp-metric esp-primary"><span>Área necesaria hoy</span><strong id="esp-necesaria">—</strong></div>
+            <div class="esp-metric"><span>Densidad objetivo</span><strong id="esp-objetivo">—</strong></div>
+            <div class="esp-metric"><span>Densidad real</span><strong id="esp-densidad">—</strong></div>
+            <div class="esp-metric"><span>Capacidad al objetivo</span><strong id="esp-capacidad">—</strong></div>
+            <div class="esp-metric"><span>Área disponible hoy</span><strong id="esp-disponible">—</strong></div>
+            <div class="esp-metric"><span>Área adicional necesaria hoy</span><strong id="esp-falta">—</strong></div>
+          </div>
+          <div class="esp-status neutral" id="esp-estado" role="status"></div>
+          <p class="esp-ref" id="esp-referencia"></p>
+          <a class="esp-source" id="esp-referencia-fuente" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <div class="card esp-next">
+          <h3 id="esp-proximo">Próxima ampliación</h3>
+          <strong id="esp-proximo-area"></strong>
+          <p class="texto-ayuda" id="esp-proximo-detalle"></p>
+        </div>
+
+        <div class="card">
+          <h3>Configurar espacio del lote</h3>
+          <form id="esp-config">
+            <div class="esp-form-grid">
+              <div>
+                <label for="esp-crianza">Sistema de crianza</label>
+                <select id="esp-crianza"><option value="piso">Piso / cama</option><option value="jaula">Jaula</option></select>
+              </div>
+              <div>
+                <label for="esp-postura">Sistema definitivo</label>
+                <select id="esp-postura"><option value="piso">Piso / cama</option><option value="jaula">Jaula</option></select>
+              </div>
+              <div>
+                <label for="esp-traslado">Semana de traslado</label>
+                <select id="esp-traslado">
+                  <option value="15">Semana 15</option><option value="16">Semana 16</option>
+                  <option value="17">Semana 17</option><option value="18">Semana 18</option><option value="19">Semana 19</option>
+                </select>
+              </div>
+              <div>
+                <label for="esp-clima">Condición ambiental</label>
+                <select id="esp-clima"><option value="normal">Normal</option><option value="calor">Clima cálido</option></select>
+              </div>
+              <div>
+                <label for="esp-area-cria">Área habilitada de crianza (m²)</label>
+                <input id="esp-area-cria" type="number" inputmode="decimal" min="0.01" step="any" placeholder="Ej. 20" />
+              </div>
+              <div>
+                <label for="esp-area-postura">Área útil definitiva (m²)</label>
+                <input id="esp-area-postura" type="number" inputmode="decimal" min="0.01" step="any" placeholder="Ej. 60" />
+              </div>
+            </div>
+            <label for="esp-margen">Margen extra de área (%)</label>
+            <input id="esp-margen" type="number" inputmode="decimal" min="0" max="100" step="any" />
+            <p class="texto-ayuda">En piso, registra el área realmente accesible. En jaulas, suma la superficie útil de todas las jaulas, no el piso del galpón. El traslado se refiere al alojamiento, no al alimento.</p>
+            <p class="texto-ayuda" id="esp-clima-nota"></p>
+            <button class="btn-iniciar" type="submit">Guardar espacio del lote</button>
+            <p id="esp-guardado" role="status" class="texto-ayuda"></p>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Plan de áreas y fechas</h3>
+          <p class="texto-ayuda">Se proyecta con las aves vivas actuales, sin anticipar mortalidad. Desliza la tabla para ver todas las referencias.</p>
+          <div class="tabla-container esp-tabla">
+            <table><thead><tr><th>Edad</th><th>Fase / sistema</th><th>Fechas</th><th>Objetivo aves/m²</th><th>Área útil (m²)</th><th>Referencia y fuente</th></tr></thead>
+            <tbody id="esp-plan-body"></tbody></table>
+          </div>
+          <details class="esp-notas">
+            <summary>Cómo interpretar los valores</summary>
+            <p>Área = aves vivas ÷ densidad objetivo. Si agregas margen, la superficie base aumenta en ese porcentaje. La capacidad se redondea hacia abajo y el área necesaria hacia arriba.</p>
+            <p>Las semanas son semanas de vida desde el primer día del lote; las fases de espacio no necesariamente coinciden con las de alimentación.</p>
+            <p>Hy-Line recomienda menos de 20 kg de peso vivo/m² al final de la recría en piso. Para las primeras semanas se muestran referencias de planificación de ponedoras comerciales, no una tabla específica de Hy-Line.</p>
+            <p>Las densidades son referencias técnicas y objetivos de manejo, no garantías de bienestar ni límites legales. Comprueba la normativa local, ventilación, agua, comederos, cama, comportamiento y peso. En clima cálido ajusta el margen de área según la situación real. Los aviarios multinivel requieren un cálculo específico del fabricante.</p>
+          </details>
         </div>
       </div>
     </div>
@@ -832,7 +968,8 @@
         avesMuertas: lote.avesMuertas || 0,
         fechaInicio: lote.fechaInicio || null,
         historialMortalidad: lote.historialMortalidad || [],
-        historialProduccion: lote.historialProduccion || []
+        historialProduccion: lote.historialProduccion || [],
+        espacio: lote.espacio || null
       };
     }
 
@@ -1004,6 +1141,7 @@
       document.querySelector(`.tab[onclick="mostrarTab('${tabId}')"]`).classList.add('active');
       actualizarHistorialMortalidad();
       actualizarHistorialProduccion();
+      if (tabId === 'espacio' && window.PonedorasEspacio) window.PonedorasEspacio.render();
     }
 
     function actualizarTodo() {
@@ -1014,6 +1152,7 @@
       actualizar();
       actualizarHistorialMortalidad();
       actualizarHistorialProduccion();
+      if (window.PonedorasEspacio) window.PonedorasEspacio.render();
     }
 
     function actualizar() {
